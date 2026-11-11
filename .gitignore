@@ -1,0 +1,9 @@
+/target
+**/node_modules
+/app/ui/dist
+/app/resources/exiftool/*
+!/app/resources/exiftool/LEEME.txt
+*.mdclean-tmp
+.*.mdclean-tmp
+/tests/fixtures/generated
+/ejemplos

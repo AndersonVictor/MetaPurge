@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Limpieza de metadatos</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body data-panel="cerrado">
+    <header class="barra">
+      <div class="marca">
+        <svg class="logo" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2.5 4.5 5.4v6.1c0 4.6 3.2 8.6 7.5 9.9 4.3-1.3 7.5-5.3 7.5-9.9V5.4L12 2.5Z" />
+          <path class="logo-check" d="m8.6 12.2 2.3 2.3 4.6-4.8" />
+        </svg>
+        <h1>Limpieza de metadatos</h1>
+      </div>
+
+      <div class="contadores" aria-live="polite">
+        <span class="contador limpio" data-cero="true" title="Archivos limpios"><b id="n-limpios">0</b> limpios</span>
+        <span class="contador bloqueado" data-cero="true" title="Esperando a que los cierres"><b id="n-bloqueados">0</b> esperando</span>
+        <span class="contador error" data-cero="true" title="Con errores"><b id="n-errores">0</b> errores</span>
+      </div>
+
+      <div class="rendimiento">
+        <span id="tasa" title="Rendimiento de la tanda">—</span>
+        <button id="btn-ajustes" class="icono" title="Ajustes" aria-label="Ajustes">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+        </button>
+      </div>
+
+      <div class="progreso-global"><div id="progreso-barra"></div></div>
+    </header>
+
+    <div id="aviso-exiftool" class="aviso" hidden>
+      <span class="aviso-icono" aria-hidden="true">!</span>
+      <p>
+        Hay archivos cuyo formato necesita <b>ExifTool</b>, que no está
+        instalado. El resto se limpia igual; esos se quedan sin tocar.
+      </p>
+    </div>
+
+    <div class="cuerpo">
+      <main id="lista" class="lista" tabindex="0" aria-label="Archivos">
+        <div id="vacio" class="vacio">
+          <svg class="vacio-icono" viewBox="0 0 64 64" aria-hidden="true">
+            <path class="hoja" d="M18 6h20l12 12v38a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4Z" />
+            <path class="doblez" d="M38 6v12h12" />
+            <path class="linea" d="M24 30h18M24 38h18M24 46h11" />
+            <circle class="sello" cx="48" cy="48" r="11" />
+            <path class="sello-check" d="m43 48 3.5 3.5 6.5-7" />
+          </svg>
+          <p class="vacio-titulo">Suelta aquí tus archivos</p>
+          <p class="vacio-sub">
+            Se reemplazan en el sitio, sin metadatos.<br />
+            Siempre queda una copia recuperable en la cuarentena.
+          </p>
+          <div class="formatos" aria-label="Formatos que se limpian">
+            <span data-familia="word">Word</span>
+            <span data-familia="excel">Excel</span>
+            <span data-familia="ppt">PowerPoint</span>
+            <span data-familia="pdf">PDF</span>
+            <span data-familia="odf">OpenDocument</span>
+            <span data-familia="ole">Office 97-2003</span>
+            <span data-familia="img">JPEG · PNG · WebP · GIF</span>
+            <span data-familia="otro">y más con ExifTool</span>
+          </div>
+          <button id="btn-elegir" class="secundario">o elígelos…</button>
+        </div>
+        <!-- La lista virtualizada se monta dentro de este espaciador. -->
+        <div id="espaciador" class="espaciador"><div id="ventana" class="ventana"></div></div>
+      </main>
+
+      <aside id="panel" class="panel" hidden aria-label="Detalle del archivo">
+        <header class="panel-cabecera">
+          <span class="panel-tipo"></span>
+          <div class="panel-titulo">
+            <h2 class="panel-nombre"></h2>
+            <button class="panel-ruta" data-panel="carpeta"></button>
+          </div>
+          <button class="icono" data-panel="cerrar" title="Cerrar (Esc)" aria-label="Cerrar">✕</button>
+        </header>
+        <div class="panel-cuerpo"></div>
+        <footer class="panel-pie"></footer>
+      </aside>
+    </div>
+
+    <footer class="pie">
+      <span id="pie-resumen" class="pie-resumen"></span>
+      <div class="pie-botones">
+        <button id="btn-anadir">Añadir archivos…</button>
+        <button id="btn-cuarentena">Cuarentena</button>
+        <button id="btn-quitar-terminados" class="sutil" hidden>Quitar terminados</button>
+      </div>
+    </footer>
+
+    <div id="toast" class="toast" data-visible="false" role="status" aria-live="polite"></div>
+
+    <div id="velo" class="velo" aria-hidden="true">
+      <div class="velo-caja">
+        <div class="velo-icono">⤓</div>
+        <p>Suéltalos</p>
+      </div>
+    </div>
+
+    <dialog id="ajustes" class="dialogo">
+      <form method="dialog">
+        <h2>Ajustes</h2>
+
+        <label class="campo">
+          <span>Fechas del archivo</span>
+          <select id="aj-fechas">
+            <option value="normalizeToNow">Normalizar a ahora (forense)</option>
+            <option value="preserve">Conservar las originales</option>
+          </select>
+          <small>La fecha de modificación también es un metadato.</small>
+        </label>
+
+        <label class="campo">
+          <span>Conservar respaldos</span>
+          <input id="aj-retencion" type="number" min="1" max="365" />
+          <small>Días antes de que el barrido de arranque los borre.</small>
+        </label>
+
+        <label class="campo">
+          <span>Tamaño máximo por archivo</span>
+          <input id="aj-tamano" type="number" min="1" max="8192" />
+          <small>En MB. Por encima se omite en vez de cargarlo en memoria.</small>
+        </label>
+
+        <div class="dialogo-pie">
+          <button type="button" id="btn-carpeta-cuarentena" class="sutil">Abrir carpeta de cuarentena</button>
+          <button value="ok" class="primario">Listo</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="cuarentena" class="dialogo cuarentena">
+      <header class="cuarentena-cabecera">
+        <h2>Cuarentena</h2>
+        <span class="cuarentena-resumen"></span>
+        <form method="dialog"><button class="icono" aria-label="Cerrar">✕</button></form>
+      </header>
+      <p class="cuarentena-explica">
+        Cada archivo limpiado deja aquí su original. Restaurar lo devuelve tal
+        cual estaba, comprobando el hash antes de sobrescribir nada.
+      </p>
+      <div class="cuarentena-lista"></div>
+      <p class="cuarentena-vacio" hidden>Todavía no hay respaldos.</p>
+      <footer class="dialogo-pie">
+        <button type="button" id="btn-carpeta-cuarentena-2" class="sutil">Abrir carpeta</button>
+        <form method="dialog"><button class="primario">Cerrar</button></form>
+      </footer>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

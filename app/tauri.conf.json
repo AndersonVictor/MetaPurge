@@ -1,0 +1,66 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "LimpiezaMetadatos",
+  "version": "0.1.0",
+  "identifier": "com.limpiezametadatos.app",
+  "build": {
+    "frontendDist": "ui/dist",
+    "devUrl": "http://localhost:1420",
+    "beforeDevCommand": "npm --prefix app/ui run dev",
+    "beforeBuildCommand": "npm --prefix app/ui run build"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Limpieza de metadatos",
+        "width": 1040,
+        "height": 720,
+        "minWidth": 560,
+        "minHeight": 420,
+        "dragDropEnabled": true,
+        "theme": "Dark",
+        "backgroundColor": "#0d1117"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/icon.ico"
+    ],
+    "resources": [
+      "resources/exiftool/**/*"
+    ],
+    "shortDescription": "Purga metadatos de archivos en lote",
+    "longDescription": "Arrastra archivos y quedan reemplazados en el sitio sin metadatos, con respaldo recuperable.",
+    "copyright": "MIT",
+    "category": "Utility",
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": [
+          "Spanish",
+          "SpanishInternational",
+          "English"
+        ],
+        "displayLanguageSelector": false,
+        "installerIcon": "icons/icon.ico",
+        "compression": "lzma",
+        "startMenuFolder": "LimpiezaMetadatos"
+      },
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper",
+        "silent": true
+      }
+    }
+  }
+}

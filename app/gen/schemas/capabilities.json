@@ -1,0 +1,1 @@
+{"default":{"identifier":"default","description":"Permisos de la ventana principal: diálogo de archivos y abrir la carpeta de cuarentena en el explorador.","local":true,"windows":["main"],"permissions":["core:default","core:event:default","core:webview:allow-internal-toggle-devtools","dialog:allow-open","opener:allow-reveal-item-in-dir"]}}

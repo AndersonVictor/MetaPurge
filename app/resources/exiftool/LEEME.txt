@@ -1,0 +1,15 @@
+Esta carpeta la rellena `npm run exiftool`.
+
+Aquí dentro acaban `exiftool.exe` y su carpeta `exiftool_files`, que es el
+árbol de módulos de Perl que necesita para funcionar. No se guardan en el
+repositorio: son unos 25 MB de binarios de terceros, y lo que sí se guarda es
+el hash de la descarga, en `scripts/exiftool.lock.json`.
+
+La aplicación funciona sin esto. Lo que se pierde son los formatos que no
+tienen motor nativo —HEIC, los RAW de cada marca de cámara, TIFF, vídeo,
+audio— que se quedan sin tocar en vez de limpiarse. Word, Excel, PowerPoint,
+PDF, OpenDocument, Office 97-2003, JPEG, PNG, WebP y GIF no lo necesitan.
+
+El archivo que estás leyendo existe para que esta carpeta esté en el
+repositorio: el empaquetado de Tauri la referencia, y una carpeta vacía no se
+puede versionar.
