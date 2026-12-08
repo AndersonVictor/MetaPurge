@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MetaPurge — Purga metadatos de tus archivos</title>
+<meta name="description" content="MetaPurge: limpieza de metadatos en lote para Windows, macOS y Linux. Arrastra, purga, recupera. Sin ExifTool a mano.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0d10;
+    --bg2:#11141a;
+    --card:#161a21;
+    --line:#232a35;
+    --text:#e8ecf1;
+    --muted:#8b96a5;
+    --amber:#ffb224;
+    --amber2:#ff8a00;
+    --green:#3ddc84;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',system-ui,sans-serif;
+    overflow-x:hidden;
+    line-height:1.6;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  section{padding:96px 0}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    min-height:92vh;
+    display:flex;align-items:center;justify-content:center;
+    text-align:center;position:relative;
+    background:
+      radial-gradient(ellipse 60% 45% at 50% -5%, rgba(255,178,36,.14), transparent),
+      radial-gradient(ellipse 40% 35% at 85% 100%, rgba(61,220,132,.06), transparent);
+  }
+  .badge{
+    display:inline-block;font-family:'JetBrains Mono',monospace;font-size:13px;
+    color:var(--amber);border:1px solid rgba(255,178,36,.35);
+    padding:6px 14px;border-radius:99px;margin-bottom:28px;
+    background:rgba(255,178,36,.06);
+  }
+  h1{
+    font-size:clamp(44px,7vw,84px);font-weight:800;letter-spacing:-.03em;line-height:1.05;
+  }
+  h1 .purge{
+    background:linear-gradient(100deg,var(--amber),var(--amber2));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero p{
+    max-width:560px;margin:24px auto 40px;color:var(--muted);font-size:19px;
+  }
+  .cta-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .btn{
+    display:inline-flex;align-items:center;gap:10px;
+    padding:15px 30px;border-radius:12px;font-weight:600;font-size:16px;
+    text-decoration:none;transition:transform .2s,box-shadow .2s;
+  }
+  .btn-primary{
+    background:linear-gradient(100deg,var(--amber),var(--amber2));color:#1a1205;
+    box-shadow:0 8px 32px rgba(255,150,20,.25);
+  }
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(255,150,20,.4)}
+  .btn-ghost{border:1px solid var(--line);color:var(--text);background:var(--card)}
+  .btn-ghost:hover{transform:translateY(-2px);border-color:var(--amber)}
+  .scroll-hint{
+    position:absolute;bottom:28px;left:50%;translate:-50% 0;
+    color:var(--muted);font-size:13px;font-family:'JetBrains Mono',monospace;
+  }
+
+  /* ---------- FORMATOS ---------- */
+  h2{font-size:clamp(30px,4vw,44px);font-weight:800;letter-spacing:-.02em;margin-bottom:12px}
+  .kicker{
+    font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--amber);
+    text-transform:uppercase;letter-spacing:.14em;margin-bottom:14px;display:block;
+  }
+  .sub{color:var(--muted);max-width:620px;margin-bottom:48px;font-size:17px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+  .fmt{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;
+    transition:transform .25s,border-color .25s;
+  }
+  .fmt:hover{transform:translateY(-4px);border-color:rgba(255,178,36,.4)}
+  .fmt .icon{font-size:26px;margin-bottom:12px;display:block}
+  .fmt h3{font-size:17px;font-weight:600;margin-bottom:6px}
+  .fmt p{font-size:14px;color:var(--muted)}
+
+  /* ---------- COMPARATIVA ---------- */
+  .vs{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  table{
+    width:100%;border-collapse:collapse;background:var(--card);
+    border:1px solid var(--line);border-radius:16px;overflow:hidden;
+  }
+  th,td{padding:16px 20px;text-align:left;border-bottom:1px solid var(--line);font-size:15px}
+  th{font-family:'JetBrains Mono',monospace;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  th:last-child{color:var(--amber)}
+  tr:last-child td{border-bottom:none}
+  td:first-child{color:var(--muted);font-weight:500}
+  .yes{color:var(--green);font-weight:600}
+  .no{color:#5c6672}
+  .callout{
+    margin-top:28px;padding:20px 24px;border-radius:14px;
+    border:1px solid rgba(255,178,36,.3);background:rgba(255,178,36,.05);
+    font-size:15px;color:var(--text);
+  }
+  .callout strong{color:var(--amber)}
+
+  /* ---------- DESCARGAS ---------- */
+  .dl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+  .dl{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:32px 28px;text-align:left;position:relative;overflow:hidden;
+    transition:transform .25s,border-color .25s;
+  }
+  .dl:hover{transform:translateY(-4px);border-color:rgba(255,178,36,.4)}
+  .dl .os{font-size:30px;margin-bottom:14px;display:block}
+  .dl h3{font-size:19px;font-weight:700;margin-bottom:4px}
+  .dl .meta{font-size:13px;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-bottom:22px}
+  .dl .btn{width:100%;justify-content:center}
+
+  footer{
+    padding:40px 0;border-top:1px solid var(--line);
+    text-align:center;color:var(--muted);font-size:14px;
+  }
+  footer a{color:var(--amber);text-decoration:none}
+
+  /* Animación de entrada: GSAP los controla; si falla el CDN, todo sigue visible */
+  .reveal{opacity:1}
+</style>
+</head>
+<body>
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <div class="wrap">
+    <span class="badge reveal">$ metadatos: 0 — archivo: intacto</span>
+    <h1 class="reveal">Tus archivos,<br><span class="purge">sin rastro</span> de ti.</h1>
+    <p class="reveal">Autores, GPS, fechas, miniaturas, flujos NTFS… MetaPurge los purga en lote y
+    deja todo en su sitio. Arrastras, suelta, olvida.</p>
+    <div class="cta-row reveal">
+      <a class="btn btn-primary" href="#descargas">⬇ Descargar</a>
+      <a class="btn btn-ghost" href="https://github.com/AndersonVictor/MetaPurge" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </div>
+  <div class="scroll-hint reveal">↓ desliza</div>
+</header>
+
+<!-- ================= QUÉ LIMPIA ================= -->
+<section id="formatos">
+  <div class="wrap">
+    <span class="kicker reveal">Cobertura real, no de catálogo</span>
+    <h2 class="reveal">Qué se le quita, formato a formato</h2>
+    <p class="sub reveal">Detección por magic bytes, nunca por extensión. Escritura atómica con copia recuperable en cuarentena.</p>
+    <div class="grid">
+      <div class="fmt reveal"><span class="icon">📄</span><h3>Office (OOXML)</h3><p>Propiedades, miniatura, rsids, plantilla adjunta, autores de cambios e incluso el EXIF de las imágenes de dentro.</p></div>
+      <div class="fmt reveal"><span class="icon">🗄️</span><h3>Office 97-2003</h3><p>Conjuntos de propiedades OLE, usuario de Excel (WriteAccess) y fechas de los almacenamientos.</p></div>
+      <div class="fmt reveal"><span class="icon">📕</span><h3>PDF</h3><p>/Info, XMP, /PieceInfo, /ID, autor y fecha de cada comentario. Sin actualizaciones incrementales residuales.</p></div>
+      <div class="fmt reveal"><span class="icon">🌿</span><h3>OpenDocument</h3><p>meta.xml entero, impresora y su DEVMODE, rutas de la instalación, miniatura y autoría de cambios.</p></div>
+      <div class="fmt reveal"><span class="icon">🖼️</span><h3>JPEG · PNG · WebP · GIF</h3><p>EXIF, XMP, IPTC, comentarios y fechas — <strong>sin recodificar</strong>: píxeles intactos.</p></div>
+      <div class="fmt reveal"><span class="icon">🎞️</span><h3>TIFF · RAW · HEIC · vídeo · audio</h3><p>Vía motor ExifTool empaquetado: todo lo que ExifTool sabe quitar, menos el color.</p></div>
+      <div class="fmt reveal"><span class="icon">🧷</span><h3>Flujos alternos NTFS</h3><p>El Zone.Identifier que revela de qué URL bajó el archivo. Se purga en cada caso.</p></div>
+      <div class="fmt reveal"><span class="icon">📦</span><h3>ZIP y paquetes</h3><p>En paquetes conocidos, la fecha de cada entrada del ZIP también se limpia.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= VS EXIFTOOL ================= -->
+<section class="vs" id="exiftool">
+  <div class="wrap">
+    <span class="kicker reveal">MetaPurge vs ExifTool</span>
+    <h2 class="reveal">El mismo músculo, con volante y frenos</h2>
+    <p class="sub reveal">MetaPurge usa ExifTool como motor de reserva — pero tú nunca necesitas saber que existe.</p>
+    <table class="reveal">
+      <thead><tr><th></th><th>ExifTool a mano</th><th>MetaPurge</th></tr></thead>
+      <tbody>
+        <tr><td>Interfaz</td><td class="no">CLI, flags que hay que memorizar</td><td class="yes">Arrastrar y soltar</td></tr>
+        <tr><td>Lote</td><td class="no">Un comando por lote, errores a monitorizar</td><td class="yes">Lista virtualizada en vivo</td></tr>
+        <tr><td>Qué se borró</td><td class="no">Hay que pedirlo campo a campo</td><td class="yes">Informe por archivo: cada campo con su valor anterior</td></tr>
+        <tr><td>Deshacer</td><td class="no">Nada — si se fue, se fue</td><td class="yes">Cuarentena recuperable que sobrevive al cierre</td></tr>
+        <tr><td>Seguridad</td><td class="no">Depende de cómo lances el comando</td><td class="yes">Escritura atómica con fsync y ReplaceFileW</td></tr>
+        <tr><td>Archivos bloqueados</td><td class="no">Falla</td><td class="yes">Restart Manager + vigilancia hasta liberar</td></tr>
+        <tr><td>Formatos sin motor nativo</td><td class="no">—</td><td class="yes">ExifTool empaquetado en modo -stay_open</td></tr>
+      </tbody>
+    </table>
+    <div class="callout reveal">
+      <strong>En una frase:</strong> ExifTool es un bisturí suelto; MetaPurge es el pabellón
+      completo — bisturí incluido, con barreras de seguridad, informe y botón de deshacer.
+    </div>
+  </div>
+</section>
+
+<!-- ================= DESCARGAS ================= -->
+<section id="descargas">
+  <div class="wrap">
+    <span class="kicker reveal">Descargas</span>
+    <h2 class="reveal">Llévatelo</h2>
+    <p class="sub reveal">Gratuito y de código abierto (MIT). Los binarios se publican en los Releases de GitHub.</p>
+    <div class="dl-grid">
+      <div class="dl reveal">
+        <span class="os">🪟</span>
+        <h3>Windows</h3>
+        <p class="meta">.exe · instalador NSIS · x64</p>
+        <a class="btn btn-primary" href="https://github.com/AndersonVictor/MetaPurge/releases/latest" target="_blank" rel="noopener">⬇ Descargar</a>
+      </div>
+      <div class="dl reveal">
+        <span class="os">🍎</span>
+        <h3>macOS</h3>
+        <p class="meta">.dmg · universal</p>
+        <a class="btn btn-ghost" href="https://github.com/AndersonVictor/MetaPurge/releases/latest" target="_blank" rel="noopener">⬇ Descargar</a>
+      </div>
+      <div class="dl reveal">
+        <span class="os">🐧</span>
+        <h3>Linux</h3>
+        <p class="meta">AppImage · .deb</p>
+        <a class="btn btn-ghost" href="https://github.com/AndersonVictor/MetaPurge/releases/latest" target="_blank" rel="noopener">⬇ Descargar</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    MetaPurge · MIT · <a href="https://github.com/AndersonVictor/MetaPurge" target="_blank" rel="noopener">AndersonVictor/MetaPurge</a>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script>
+  // GSAP: entradas breves y una sola vez. Si el CDN falla, .reveal ya es visible por CSS.
+  if (window.gsap) {
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Hero: cascada al cargar
+    gsap.from('.hero .reveal', {
+      y: 34, opacity: 0, duration: .9, stagger: .12, ease: 'power3.out', delay: .15
+    });
+
+    // Resto: cada bloque aparece al entrar en pantalla
+    document.querySelectorAll('section .reveal, footer .reveal').forEach(el => {
+      gsap.from(el, {
+        y: 28, opacity: 0, duration: .7, ease: 'power2.out',
+        scrollTrigger: { trigger: el, start: 'top 88%', once: true }
+      });
+    });
+
+    // Tarjetas de formatos y descargas: micro-stagger por fila
+    ['.grid .fmt', '.dl-grid .dl'].forEach(sel => {
+      gsap.from(sel, {
+        y: 24, opacity: 0, duration: .6, stagger: .07, ease: 'power2.out',
+        scrollTrigger: { trigger: sel, start: 'top 85%', once: true }
+      });
+    });
+  }
+</script>
+</body>
+</html>
